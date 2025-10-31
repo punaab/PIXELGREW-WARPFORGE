@@ -1,5 +1,4 @@
 import { Frog } from 'frog';
-import { Button } from 'frog/jsx';
 import { getOwnedWarplets } from '@/utils/nft';
 import { calculateETHFromUSD } from '@/utils/eth';
 import { base } from 'viem/chains';
@@ -35,7 +34,13 @@ type State = {
 app.frame('/', (c) => {
   return c.res({
     image: `${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'}/api/og/start`,
-    intents: [<Button action="/check-ownership">Generate 3D Warplet</Button>],
+    intents: [
+      {
+        type: 'button',
+        text: 'Generate 3D Warplet',
+        action: '/check-ownership',
+      },
+    ],
   });
 });
 
@@ -47,7 +52,13 @@ app.frame('/check-ownership', async (c) => {
     if (!verified) {
       return c.res({
         image: `${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'}/api/og/error?message=Invalid request`,
-        intents: [<Button action="/">Try Again</Button>],
+        intents: [
+          {
+            type: 'button',
+            text: 'Try Again',
+            action: '/',
+          },
+        ],
       });
     }
 
@@ -55,7 +66,13 @@ app.frame('/check-ownership', async (c) => {
     if (!fid) {
       return c.res({
         image: `${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'}/api/og/error?message=No FID found`,
-        intents: [<Button action="/">Try Again</Button>],
+        intents: [
+          {
+            type: 'button',
+            text: 'Try Again',
+            action: '/',
+          },
+        ],
       });
     }
 
@@ -64,7 +81,13 @@ app.frame('/check-ownership', async (c) => {
     if (addresses.length === 0) {
       return c.res({
         image: `${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'}/api/og/error?message=No wallet connected`,
-        intents: [<Button action="/">Go Back</Button>],
+        intents: [
+          {
+            type: 'button',
+            text: 'Go Back',
+            action: '/',
+          },
+        ],
       });
     }
 
@@ -84,7 +107,13 @@ app.frame('/check-ownership', async (c) => {
     if (ownedTokens.length === 0) {
       return c.res({
         image: `${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'}/api/og/error?message=You don't own any Warplets`,
-        intents: [<Button action="/">Go Back</Button>],
+        intents: [
+          {
+            type: 'button',
+            text: 'Go Back',
+            action: '/',
+          },
+        ],
       });
     }
 
@@ -103,10 +132,17 @@ app.frame('/check-ownership', async (c) => {
     return c.res({
       image: `${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'}/api/og/warplet?warpletId=${selected.id}&imageUrl=${encodeURIComponent(selected.image)}`,
       intents: [
-        <Button.Transaction target="/pay" action="/generate">
-          Pay $10 ETH
-        </Button.Transaction>,
-        <Button action="/">Cancel</Button>,
+        {
+          type: 'tx',
+          label: 'Pay $10 ETH',
+          target: '/pay',
+          action: '/generate',
+        },
+        {
+          type: 'button',
+          text: 'Cancel',
+          action: '/',
+        },
       ],
       state: state,
     });
@@ -114,7 +150,13 @@ app.frame('/check-ownership', async (c) => {
     console.error('Error in check-ownership:', error);
     return c.res({
       image: `${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'}/api/og/error?message=${encodeURIComponent(error instanceof Error ? error.message : 'Unknown error')}`,
-      intents: [<Button action="/">Try Again</Button>],
+      intents: [
+        {
+          type: 'button',
+          text: 'Try Again',
+          action: '/',
+        },
+      ],
     });
   }
 });
@@ -160,7 +202,13 @@ app.frame('/generate', async (c) => {
     if (!state?.selectedWarplet || !state?.wallet) {
       return c.res({
         image: `${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'}/api/og/error?message=Missing Warplet data`,
-        intents: [<Button action="/">Start Over</Button>],
+        intents: [
+          {
+            type: 'button',
+            text: 'Start Over',
+            action: '/',
+          },
+        ],
       });
     }
 
@@ -168,21 +216,39 @@ app.frame('/generate', async (c) => {
     if (!fid) {
       return c.res({
         image: `${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'}/api/og/error?message=No FID found`,
-        intents: [<Button action="/">Start Over</Button>],
+        intents: [
+          {
+            type: 'button',
+            text: 'Start Over',
+            action: '/',
+          },
+        ],
       });
     }
 
     // Show processing screen
     return c.res({
       image: `${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'}/api/og/processing`,
-      intents: [<Button action="/generating">Generate 3D Model</Button>],
+      intents: [
+        {
+          type: 'button',
+          text: 'Generate 3D Model',
+          action: '/generating',
+        },
+      ],
       state: state,
     });
   } catch (error) {
     console.error('Error in generate frame:', error);
     return c.res({
       image: `${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'}/api/og/error?message=${encodeURIComponent(error instanceof Error ? error.message : 'Unknown error')}`,
-      intents: [<Button action="/">Try Again</Button>],
+      intents: [
+        {
+          type: 'button',
+          text: 'Try Again',
+          action: '/',
+        },
+      ],
     });
   }
 });
@@ -196,7 +262,13 @@ app.frame('/generating', async (c) => {
     if (!state?.selectedWarplet || !state?.wallet) {
       return c.res({
         image: `${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'}/api/og/error?message=Missing Warplet data`,
-        intents: [<Button action="/">Start Over</Button>],
+        intents: [
+          {
+            type: 'button',
+            text: 'Start Over',
+            action: '/',
+          },
+        ],
       });
     }
 
@@ -204,7 +276,13 @@ app.frame('/generating', async (c) => {
     if (!fid) {
       return c.res({
         image: `${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'}/api/og/error?message=No FID found`,
-        intents: [<Button action="/">Start Over</Button>],
+        intents: [
+          {
+            type: 'button',
+            text: 'Start Over',
+            action: '/',
+          },
+        ],
       });
     }
 
@@ -258,16 +336,34 @@ app.frame('/generating', async (c) => {
     return c.res({
       image: `${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'}/api/og/success?modelUrl=${encodeURIComponent(ipfsUrl)}`,
       intents: [
-        <Button action="/profile">View Profile</Button>,
-        <Button.Link href={ipfsUrl}>Download Model</Button.Link>,
-        <Button action="/">Generate Another</Button>,
+        {
+          type: 'button',
+          text: 'View Profile',
+          action: '/profile',
+        },
+        {
+          type: 'link',
+          text: 'Download Model',
+          href: ipfsUrl,
+        },
+        {
+          type: 'button',
+          text: 'Generate Another',
+          action: '/',
+        },
       ],
     });
   } catch (error) {
     console.error('Error in generation:', error);
     return c.res({
       image: `${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'}/api/og/error?message=${encodeURIComponent(error instanceof Error ? error.message : 'Generation failed')}`,
-      intents: [<Button action="/">Try Again</Button>],
+      intents: [
+        {
+          type: 'button',
+          text: 'Try Again',
+          action: '/',
+        },
+      ],
     });
   }
 });
@@ -280,7 +376,13 @@ app.frame('/profile', async (c) => {
     if (!verified) {
       return c.res({
         image: `${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'}/api/og/error?message=Invalid request`,
-        intents: [<Button action="/">Go Back</Button>],
+        intents: [
+          {
+            type: 'button',
+            text: 'Go Back',
+            action: '/',
+          },
+        ],
       });
     }
 
@@ -288,7 +390,13 @@ app.frame('/profile', async (c) => {
     if (!fid) {
       return c.res({
         image: `${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'}/api/og/error?message=No FID found`,
-        intents: [<Button action="/">Go Back</Button>],
+        intents: [
+          {
+            type: 'button',
+            text: 'Go Back',
+            action: '/',
+          },
+        ],
       });
     }
 
@@ -298,7 +406,13 @@ app.frame('/profile', async (c) => {
     if (generations.length === 0) {
       return c.res({
         image: `${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'}/api/og/error?message=No generations yet`,
-        intents: [<Button action="/">Generate One</Button>],
+        intents: [
+          {
+            type: 'button',
+            text: 'Generate One',
+            action: '/',
+          },
+        ],
       });
     }
 
@@ -308,15 +422,29 @@ app.frame('/profile', async (c) => {
     return c.res({
       image: `${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'}/api/og/profile?count=${generations.length}`,
       intents: [
-        <Button.Link href={latest.model_url}>Download Latest</Button.Link>,
-        <Button action="/">Generate Another</Button>,
+        {
+          type: 'link',
+          text: 'Download Latest',
+          href: latest.model_url,
+        },
+        {
+          type: 'button',
+          text: 'Generate Another',
+          action: '/',
+        },
       ],
     });
   } catch (error) {
     console.error('Error in profile:', error);
     return c.res({
       image: `${process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000'}/api/og/error?message=${encodeURIComponent(error instanceof Error ? error.message : 'Failed to load profile')}`,
-      intents: [<Button action="/">Go Back</Button>],
+      intents: [
+        {
+          type: 'button',
+          text: 'Go Back',
+          action: '/',
+        },
+      ],
     });
   }
 });
